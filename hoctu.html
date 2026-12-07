@@ -661,7 +661,7 @@ Chỉ trả về JSON hợp lệ đúng dạng: {"ex":[{"jp":"","ro":"","vi":""}
     try { const k = localStorage.getItem('hoc-gkey'); if (k) { $('gkey').value = k; $('gsave').checked = true } } catch (e) { }
     const saveKey = () => { try { if ($('gsave').checked && $('gkey').value.trim()) localStorage.setItem('hoc-gkey', $('gkey').value.trim()); else localStorage.removeItem('hoc-gkey') } catch (e) { } };
     $('gkey').addEventListener('input', saveKey); $('gsave').addEventListener('change', saveKey);
-    $('lesson').innerHTML = '<option value="">Tất cả các bài</option>' + Array.from({ length: 50 }, (_, i) => `<option value="${i + 1}">Bài ${i + 1}</option>`).join('');
+    $('lesson').innerHTML = '<option value="">Tất cả các bài</option>' + Array.from({ length: 50 }, (_, i) => `<option value="${i + 1}">Bài ${i + 1}</option>`).reverse().join('');
     build();
   </script>
 </body>
