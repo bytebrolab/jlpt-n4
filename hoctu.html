@@ -434,8 +434,8 @@
       <span class="prog" id="prog"></span>
     </div>
     <div class="keyrow">
-      <input type="password" id="gkey" placeholder="Gemini API key (để tạo câu ví dụ)" autocomplete="off"
-        spellcheck="false" aria-label="Gemini API key">
+      <input type="password" id="gkey" placeholder="Groq API key (để tạo câu ví dụ)" autocomplete="off"
+        spellcheck="false" aria-label="Groq API key">
       <label><input type="checkbox" id="gsave"> Nhớ key trên trình duyệt này</label>
     </div>
     <div class="card" id="card" title="Bấm vào thẻ để lật"></div>
@@ -472,7 +472,6 @@
     const row = (l, v, c) => `<dt>${l}</dt><dd class="${c || ''}">${esc(v) || '—'}</dd>`;
     const exHtml = xs => xs.map(x => `<div class="ex"><div class="j">${esc(x.jp).replace(/\[(.*?)\]/g, '<mark>$1</mark>')}</div>${x.ro ? `<div class="ro">（${esc(x.ro)}）</div>` : ''}<div class="v">（${esc(x.vi)}）</div></div>`).join('');
     // Key do người dùng tự nhập trên giao diện, KHÔNG ghi key vào code.
-    const GEMINI_MODEL = 'gemini-3.5-flash-lite'; // đổi nếu Google đổi tên model
     let AI = {};
     try { AI = JSON.parse(localStorage.getItem('hoc-ai-v1') || '{}') } catch (e) { }
     const aiKey = e => e.l + ':' + e.w;
@@ -493,26 +492,63 @@
       const e = S.deck[S.i]; if (!e) return;
       const b = document.querySelector('.aibtn'), msg = $('aimsg');
       const key = $('gkey').value.trim();
-      if (!key) { msg.textContent = 'Hãy nhập Gemini API key ở ô phía trên thẻ.'; $('gkey').focus(); return }
+      if (!key) { msg.textContent = 'Hãy nhập Groq API key ở ô phía trên thẻ.'; $('gkey').focus(); return }
+
       b.disabled = true; b.textContent = 'Đang tạo…';
-      const p = `Bạn là giáo viên tiếng Nhật cho người Việt. Từ: ${e.w}${e.k ? '（' + e.k + '）' : ''}, nghĩa: ${e.m || ''}. Chỉ trả về JSON hợp lệ đúng dạng {"ex":[{"jp":"","ro":"","vi":""}],"syn":[""],"ant":[""]}. ex: đúng 5 câu ví dụ phức tạp (ngữ pháp N4 như て-form, ので, たら, ために, ておきます), chủ yếu dùng từ vựng N5-N4, mỗi câu chứa từ đã cho và đặt đúng dạng từ đó trong [ ]. ro: romaji Hepburn có dấu ngang, tách từ, chữ cái đầu viết hoa. vi: nghĩa tiếng Việt. syn: tối đa 8 từ đồng nghĩa hoặc gần nghĩa, kể cả khác loại từ, dạng "かな 漢字 — nghĩa tiếng Việt". ant: các từ trái nghĩa cùng dạng, mảng rỗng nếu không có.`;
+
+      // Prompt yêu cầu Groq tạo dữ liệu
+      const p = `Bạn là giáo viên tiếng Nhật cho người Việt. Từ: ${e.w}${e.k ? '（' + e.k + '）' : ''}, nghĩa: ${e.m || ''}. 
+Chỉ trả về JSON hợp lệ đúng dạng: {"ex":[{"jp":"","ro":"","vi":""}],"syn":[""],"ant":[""]}. 
+- ex: đúng 5 câu ví dụ phức tạp (ngữ pháp N4 như て-form, ので, たら, ために, ておきます), chủ yếu dùng từ vựng N5-N4, mỗi câu chứa từ đã cho và đặt đúng dạng từ đó trong [ ]. 
+- ro: romaji Hepburn có dấu ngang, tách từ, chữ cái đầu viết hoa. 
+- vi: nghĩa tiếng Việt. 
+- syn: tối đa 8 từ đồng nghĩa hoặc gần nghĩa, kể cả khác loại từ, dạng "かな 漢字 — nghĩa tiếng Việt". 
+- ant: các từ trái nghĩa cùng dạng, mảng rỗng nếu không có.`;
+
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({ contents: [{ parts: [{ text: p }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 4096, temperature: 0.7 } })
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${key}` // Sử dụng key Groq
+          },
+          body: JSON.stringify({
+            model: "openai/gpt-oss-120b", // Model Groq bạn đã chọn
+            messages: [{ role: "user", content: p }],
+            response_format: { type: "json_object" }, // Ép Groq trả về JSON
+            temperature: 0.7,
+            max_tokens: 4096
+          })
         });
-        if (!res.ok) { const er = new Error('http'); er.status = res.status; throw er }
-        const j = await res.json();
-        const txt = (((j.candidates || [])[0] || {}).content || {}).parts;
-        const r = JSON.parse(String((txt && txt[0] && txt[0].text) || '').replace(/^```(?:json)?|```$/g, '').trim());
-        if (!r || !Array.isArray(r.ex) || !r.ex.length) throw new Error('bad');
-        AI[aiKey(e)] = r; try { localStorage.setItem('hoc-ai-v1', JSON.stringify(AI)) } catch (x) { }
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          const er = new Error(errorData.error?.message || 'http error');
+          er.status = response.status;
+          throw er;
+        }
+
+        const data = await response.json();
+        let textResponse = data.choices[0].message.content;
+
+        // Làm sạch chuỗi JSON (đề phòng Groq trả về kèm markdown)
+        textResponse = textResponse.replace(/^```(?:json)?|```$/g, '').trim();
+
+        const r = JSON.parse(textResponse);
+        if (!r || !Array.isArray(r.ex) || !r.ex.length) throw new Error('bad format');
+
+        AI[aiKey(e)] = r;
+        try { localStorage.setItem('hoc-ai-v1', JSON.stringify(AI)) } catch (x) { }
         if (S.deck[S.i] === e) render();
+
       } catch (err) {
         b.disabled = false; b.textContent = 'Thử lại';
         const s = err && err.status;
-        msg.textContent = s === 400 || s === 403 ? 'Key không hợp lệ hoặc chưa được cấp quyền dùng Gemini API.' : s === 429 ? 'Đã hết lượt gọi, hãy thử lại sau ít phút.' : 'Chưa tạo được, hãy kiểm tra key và mạng rồi thử lại.';
+        // Xử lý thông báo lỗi
+        msg.textContent = s === 401 || s === 403 ? 'Key Groq không hợp lệ hoặc chưa được cấp quyền.'
+          : s === 429 ? 'Đã hết lượt gọi Groq, hãy thử lại sau ít phút.'
+            : 'Chưa tạo được, hãy kiểm tra key và mạng rồi thử lại.';
+        console.error(err);
       }
     }
     const segs = m => (m || '').toLowerCase().replace(/\[.*?\]|\(.*?\)|（.*?）/g, '').split(/[,;/、]/).map(s => s.trim()).filter(s => s.length >= 2);
