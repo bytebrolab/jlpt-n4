@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Từ vựng tiếng Nhật N5–N4</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<aside id="side">
+ <nav id="menu" aria-label="Menu chính">
+  <button id="menuToggle" class="mt" aria-expanded="true" aria-label="Thu gọn / mở rộng menu" title="Thu gọn / mở rộng menu"><span class="ic">☰</span><span class="brand">Từ vựng N5–N4</span></button>
+  <a href="#hoc" title="Học từ"><span class="ic">🎴</span><span class="lbl">Học từ</span></a>
+  <a href="#quiz" title="Trắc nghiệm"><span class="ic">📝</span><span class="lbl">Trắc nghiệm</span></a>
+  <a href="#tra" title="Tra từ"><span class="ic">🔎</span><span class="lbl">Tra từ</span></a>
+  <a href="#caidat" title="Cài đặt"><span class="ic">⚙️</span><span class="lbl">Cài đặt</span></a>
+ </nav>
+</aside>
+<div id="content">
+
+<section id="tra" class="view" hidden>
+ <header>
+  <input id="q" type="search" placeholder="Gõ tiếng Nhật, tiếng Việt, âm Hán, chữ Hán hoặc romaji…" autocomplete="off" aria-label="Tìm kiếm">
+  <div class="count" id="count" aria-live="polite"></div>
+ </header>
+ <main><div class="list" id="list"></div><article class="detail" id="detail"></article></main>
+</section>
+
+<section id="hoc" class="view" hidden style="overflow:auto">
+ <div class="wrap">
+  <div class="modes" id="modes">
+   <button class="btn" data-m="jp">Từ tiếng Nhật</button>
+   <button class="btn" data-m="kanji">Chữ Hán</button>
+   <button class="btn" data-m="vi">Nghĩa tiếng Việt</button>
+  </div>
+  <div class="opts">
+   <select id="lesson" aria-label="Chọn bài"></select>
+   <label><input type="checkbox" id="shuf" checked> Xáo trộn</label>
+   <span class="prog" id="prog"></span>
+  </div>
+  <div class="card" id="card" title="Bấm vào thẻ để lật"></div>
+  <div class="nav" id="nav">
+   <button class="btn" id="prev">‹ Trước</button>
+   <button class="btn flip" id="flip">Lật thẻ</button>
+   <button class="btn" id="next">Tiếp ›</button>
+  </div>
+  <p class="hint">Phím tắt: Space = lật thẻ · ← = thẻ trước · → = thẻ tiếp.</p>
+ </div>
+</section>
+
+<section id="quiz" class="view" hidden style="overflow:auto"><div class="wrap" id="qzBox"></div></section>
+
+<section id="caidat" class="view" hidden style="overflow:auto">
+ <div class="wrap">
+  <h2>Cài đặt</h2>
+  <div class="panel">
+   <h3>Groq API key</h3>
+   <p class="none">Dùng để tạo câu ví dụ, đồng nghĩa và trái nghĩa trong trang Học từ. Tạo key tại <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>. Key chỉ được gửi tới Groq.</p>
+   <div id="keyBox"></div>
+  </div>
+ </div>
+</section>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/shared.js"></script>
+<script src="js/pages/dictionary.js"></script>
+<script src="js/pages/flashcards.js"></script>
+<script src="js/pages/settings.js"></script>
+<script src="js/pages/quiz.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
